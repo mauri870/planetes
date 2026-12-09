@@ -1,0 +1,27 @@
+== profile of the torch path (the profiler's warnings were removed from this file)
+10240 tracks, 160 frames, 99 x 99 pixels, batch 256: 1.91 s, 25.2 x 10^9 gathers a second over all stages
+  offsets     0.02 s    1.2 %
+  indices     0.96 s   50.4 %
+  gather      0.91 s   47.5 %
+  z           0.02 s    0.9 %
+  the full search of 2073456 tracks would take 387 s at this rate
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                        Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   aten::add         2.80%       1.506ms        18.86%      10.150ms      15.835us      15.342ms        32.28%      15.342ms      23.935us           641  
+                                                 aten::index         2.19%       1.179ms        13.59%       7.311ms      15.232us      14.375ms        30.24%      14.375ms      29.948us           480  
+void at::native::index_elementwise_kernel<128, 4, at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      14.375ms        30.24%      14.375ms      29.948us           480  
+void at::native::elementwise_kernel_manual_unroll<128, 4,...         0.00%       0.000us         0.00%       0.000us       0.000us      10.436ms        21.95%      10.436ms      21.741us           480  
+                                                aten::clamp_         1.27%     685.978us         9.26%       4.983ms      15.571us       7.211ms        15.17%       7.211ms      22.535us           320  
+void at::native::vectorized_elementwise_kernel<4, at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us       7.211ms        15.17%       7.211ms      22.535us           320  
+                                                  aten::add_         1.47%     792.557us        12.33%       6.635ms      13.822us       6.534ms        13.75%       6.534ms      13.613us           480  
+void at::native::vectorized_elementwise_kernel<4, at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us       6.534ms        13.75%       6.534ms      13.613us           480  
+void at::native::vectorized_elementwise_kernel<4, at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us       4.907ms        10.32%       4.907ms      30.477us           161  
+                                                   aten::mul         0.79%     422.786us         4.64%       2.495ms      15.310us       3.574ms         7.52%       3.574ms      21.927us           163  
+void at::native::vectorized_elementwise_kernel<4, at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us       3.572ms         7.51%       3.572ms      22.050us           162  
+                                             aten::nanmedian         0.04%      21.961us         0.11%      59.062us      14.766us     194.520us         0.41%     389.040us      97.260us             4  
+------------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 53.807ms
+Self CUDA time total: 47.534ms
+
+== done 13:26:28

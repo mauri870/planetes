@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0 (2026-12-09)
+
+- First version.
+- `farthest(times, share, minimum=3)`: reference sets that take, for each frame, the share of the frames that lie farthest from it in time, so that a source that moves a fraction of a pixel a frame is not subtracted with the median of the frames beside it.
+- `search` uses a fused Triton kernel on a GPU when triton is installed (`fused=None`; `fused=False` forces the torch path): the index of every (track, frame, pixel) is computed in registers and the three maps are read in one 16-byte load. On Makemake's 160 frames of 99 x 99 pixels it scores 20,000 tracks in 0.15 s against 3.77 s for the torch path on an AMD RX 7900 XTX, with the same z map and tracks (`benchmarks/compare_kernels.py`, `benchmarks/results/rx7900xtx-kernels-makemake.txt`).
+- `prepare` takes the median of the reference over the frames in which a pixel has weight, `clip` and the weight of NaN pixels; `remove` sets aside a peak whose fit fails or whose brightest frame holds more than `max_share` of the stack, and goes on.

@@ -1,0 +1,85 @@
+[project]
+name = "planetes"
+version = "0.1.0"
+description = "Shift-and-stack search for faint moving sources in a series of images: motion and parallax tracks, per-track robust z, iterative removal, on a CPU or a GPU with PyTorch."
+dynamic = ["readme"]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mauri de Souza Meneguzzo" }]
+keywords = ["astronomy", "shift-and-stack", "moving objects", "brown dwarfs", "TESS", "WISE", "PyTorch"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
+# SPEC 0 (https://scientific-python.org/specs/spec-0000/, read 2026-12-09): Python 3.13 to 3.15 are in the window; 3.12 left it on 2026-10-01.
+requires-python = ">=3.13"
+dependencies = [
+    # SPEC 0 window: numpy 2.2 left it on 2026-12-08; 2.3.0 (released 2025-06-07) is the floor.
+    "numpy>=2.3",
+    # SPEC 0 window: scipy 1.15 leaves it on 2027-01-03; 1.16.0 (released 2025-06-22) is supported until 2027-06-22. ndimage.shift and map_coordinates, optimize.least_squares with bounds.
+    "scipy>=1.16",
+    # not in SPEC 0; torch 2.5.0 is the first release with a cp313 wheel
+    "torch>=2.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/mauri870/planetes"
+Source = "https://github.com/mauri870/planetes"
+Issues = "https://github.com/mauri870/planetes/issues"
+Changelog = "https://github.com/mauri870/planetes/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+# the examples that read public images: examples/detections
+examples = ["astropy>=7.0", "astroquery>=0.4.11"]
+# SPEC 0 window: matplotlib 3.10 leaves it on 2026-12-14; 3.11.0 (released 2026-06-12) is supported until 2028-06-11. docs/make_figures.py
+figure = ["matplotlib>=3.11"]
+
+[dependency-groups]
+test = ["pytest>=7.0"]
+dev = [
+    { include-group = "test" },
+    "ruff>=0.17.3",
+]
+
+[build-system]
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme>=24.1.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/planetes"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "LICENSE", "CHANGELOG.md", "CITATION.cff", "README.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+faulthandler_timeout = 300
+
+[tool.uv]
+# torch publishes CPython wheels only: the lock covers CPython on Linux x86-64
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and implementation_name == 'cpython'"]
+required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and implementation_name == 'cpython'"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

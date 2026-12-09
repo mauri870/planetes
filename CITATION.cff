@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use planetes, please cite Parker & Kavelaars (2010), the method it implements, and this software as below."
+title: "planetes"
+type: software
+abstract: "Shift-and-stack search for faint moving sources in a series of images: motion and parallax tracks, per-track robust z, iterative removal, on a CPU or a GPU with PyTorch."
+authors:
+  - family-names: "Meneguzzo"
+    given-names: "Mauri de Souza"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-09
+repository-code: "https://github.com/mauri870/planetes"
+keywords:
+  - astronomy
+  - shift-and-stack
+  - moving objects
+  - brown dwarfs
+  - TESS
+  - WISE
+  - PyTorch
+references:
+  - type: article
+    authors:
+      - family-names: "Parker"
+        given-names: "Alex H."
+      - family-names: "Kavelaars"
+        given-names: "J. J."
+    title: "Pencil-Beam Surveys for Trans-Neptunian Objects: Novel Methods for Optimization and Characterization"
+    year: 2010
+    journal: "Publications of the Astronomical Society of the Pacific"
+    volume: 122
+    start: 549
+    doi: "10.1086/652424"
+    url: "https://arxiv.org/abs/1004.3287"

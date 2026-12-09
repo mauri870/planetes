@@ -1,0 +1,5 @@
+planetes 0+unknown, torch 2.12.0+rocm7.2, numpy 2.5.4, Python 3.13.12, x86_64, 8 CPU threads, AMD Radeon RX 7900 XTX, GPU path: torch path
+1024 tracks, 23 frames of 256 x 256 pixels, best of 3 after one warm-up
+numpy loop: 1.641 s
+planetes, CPU: 2.025 s
+planetes, cuda: 0.119 s

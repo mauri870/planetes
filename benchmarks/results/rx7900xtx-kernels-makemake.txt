@@ -1,0 +1,5 @@
+planetes 0+unknown, torch 2.12.0+rocm7.2, Python 3.13.12, AMD Radeon RX 7900 XTX
+20000 tracks, 160 frames of 99 x 99 pixels, batch 256, best of 2 after a warm-up
+torch path: 3.77 s (25.0 x 10^9 gathers a second over the three maps)
+fused kernel: 0.15 s (629.3 x 10^9), 25.2 times faster
+same z map and same best tracks: True (largest difference of z 0.00e+00)
