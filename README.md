@@ -1,11 +1,11 @@
 # planetes
 
 [![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25025618.svg)](https://doi.org/10.5281/zenodo.25025618)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25025619.svg)](https://doi.org/10.5281/zenodo.25025619)
 
 > *planetes* is the Latin form of the Greek πλανήτης (*planētēs*), "wanderer" and the word is the root of "planet" ([Wiktionary, "planet"](https://en.wiktionary.org/wiki/planet#Etymology)).
 
-planetes searches a series of images for faint sources that move. It shifts and stacks the frames along every track of a grid of motions, scores every start pixel against every track at once with PyTorch on a CPU or a GPU, then fits the strongest source, subtracts it and searches again. The method is shift-and-stack (Parker & Kavelaars 2010, [arXiv:1004.3287](https://arxiv.org/abs/1004.3287)); for TESS full-frame images, Holman, Payne & Pál ([arXiv:1910.06383](https://arxiv.org/abs/1910.06383)), Rice & Laughlin ([arXiv:2010.13791](https://arxiv.org/abs/2010.13791)) and Han et al. ([arXiv:2610.40106](https://arxiv.org/abs/2610.40106)) are the precedents; Han et al. stack along a known path, where planetes tries a grid of them. If you use planetes, please cite Parker & Kavelaars and the software ([doi:10.5281/zenodo.25025618](https://doi.org/10.5281/zenodo.25025618)).
+planetes searches a series of images for faint sources that move. It shifts and stacks the frames along every track of a grid of motions, scores every start pixel against every track at once with PyTorch on a CPU or a GPU, then fits the strongest source, subtracts it and searches again. The method is shift-and-stack (Parker & Kavelaars 2010, [arXiv:1004.3287](https://arxiv.org/abs/1004.3287)); for TESS full-frame images, Holman, Payne & Pál ([arXiv:1910.06383](https://arxiv.org/abs/1910.06383)), Rice & Laughlin ([arXiv:2010.13791](https://arxiv.org/abs/2010.13791)) and Han et al. ([arXiv:2610.40106](https://arxiv.org/abs/2610.40106)) are the precedents; Han et al. stack along a known path, where planetes tries a grid of them. If you use planetes, please cite Parker & Kavelaars and the software ([doi:10.5281/zenodo.25025619](https://doi.org/10.5281/zenodo.25025619)).
 
 <p><img src="docs/makemake.gif" alt="Makemake recovered blind in TESS sector 23: a fixed view of the sky with the target circled, the z map of the search and the stack building up" width="100%"></p>
 
