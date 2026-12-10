@@ -39,10 +39,20 @@ def _shifted(maps, device, pad):
     return torch.stack(out, dim=1).reshape(maps.shape[0], -1)
 
 
-def search(prepared, trials, device=None, batch=32, coverage=0.5, pad=2, fused=None):
+def _median_and_spread(value, scale):
+    """The median and the 1.4826 MAD of each row of `value` over its finite entries (NaN marks a pixel that is not scored)."""
+    if scale == "exact":
+        median = value.nanmedian(dim=1, keepdim=True).values
+        return median, (value - median).abs().nanmedian(dim=1, keepdim=True).values * 1.4826
+    raise ValueError(f"scale must be 'exact', not {scale!r}")
+
+
+def search(prepared, trials, device=None, batch=32, coverage=0.5, pad=2, fused=None, scale="exact"):
     """Score every start pixel against every track of `trials`.
 
     `fused` chooses the kernel: None uses the fused Triton kernel (planetes._fused) when triton is installed and the device is a GPU, True or False forces it or the torch path; both give the same z and tracks.
+
+    `scale` names how the median and the 1.4826 MAD of a track's map are found: "exact" (the only value) takes them with `nanmedian` over the scored pixels. Faster replacements were measured and none kept (benchmarks/bench_scale.py).
 
     `pad` is the margin of zeros kept about each map. A track that leaves the maps by more than the margin reads the margin's zeros, which is what lies outside the maps whatever the margin (no data), so the result does not depend on it as long as it is at least 2 pixels; a smaller margin takes less memory, which is the 16 shifted copies of three maps of every frame.
 
@@ -89,8 +99,7 @@ def search(prepared, trials, device=None, batch=32, coverage=0.5, pad=2, fused=N
                 top, bottom, covered = total
             scored = (covered >= coverage * frames) & (bottom > 0)
             value = torch.where(scored, top / bottom.clamp(min=1e-30).sqrt(), torch.full_like(top, np.nan))
-            median = value.nanmedian(dim=1, keepdim=True).values
-            spread = (value - median).abs().nanmedian(dim=1, keepdim=True).values * 1.4826
+            median, spread = _median_and_spread(value, scale)
             z = torch.nan_to_num((value - median) / spread, nan=-np.inf, posinf=-np.inf, neginf=-np.inf)
             value_here, trial_here = z.max(dim=0)
             better = value_here > best
