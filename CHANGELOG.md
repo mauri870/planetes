@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `search`'s fused path computes each track's scored value and each pixel's best z and track in the Triton kernels, with the torch path's rounding, so its z map and tracks are those of the torch path bit for bit. `scale="exact"` names the median and MAD of the z (the only method); `benchmarks/bench_scale.py` and `benchmarks/profile_z.py` time and profile it.
+
 ## 0.1.0 (2026-12-09)
 
 - First version.
