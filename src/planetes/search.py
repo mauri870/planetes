@@ -85,18 +85,20 @@ def search(prepared, trials, device=None, batch=32, coverage=0.5, pad=2, fused=N
             qx = torch.tensor(np.rint(moved[..., 0] * SUB).astype(np.int64), device=device)
             qy = torch.tensor(np.rint(moved[..., 1] * SUB).astype(np.int64), device=device)
             if fused:
-                top, bottom, covered = _fused.stack(packed, qx.to(torch.int32), qy.to(torch.int32), rows, columns, pad)
-            else:
-                copy = (torch.remainder(qy, SUB) * SUB + torch.remainder(qx, SUB)) * plane
-                whole_x, whole_y = torch.div(qx, SUB, rounding_mode="floor"), torch.div(qy, SUB, rounding_mode="floor")
-                total = [torch.zeros((len(copy), rows * columns), device=device) for _ in range(3)]
-                for e in range(frames):
-                    x = (base_x[None, :] + whole_x[:, e, None]).clamp_(0, width - 1)
-                    y = (base_y[None, :] + whole_y[:, e, None]).clamp_(0, height - 1)
-                    index = y * width + x + copy[:, e, None]
-                    for source, sink in zip(flat, total):
-                        sink += source[e][index]
-                top, bottom, covered = total
+                value = _fused.stack(packed, qx.to(torch.int32), qy.to(torch.int32), rows, columns, pad, coverage * frames)
+                median, spread = _median_and_spread(value, scale)
+                _fused.best(value, median, spread, best, which, part.start)
+                continue
+            copy = (torch.remainder(qy, SUB) * SUB + torch.remainder(qx, SUB)) * plane
+            whole_x, whole_y = torch.div(qx, SUB, rounding_mode="floor"), torch.div(qy, SUB, rounding_mode="floor")
+            total = [torch.zeros((len(copy), rows * columns), device=device) for _ in range(3)]
+            for e in range(frames):
+                x = (base_x[None, :] + whole_x[:, e, None]).clamp_(0, width - 1)
+                y = (base_y[None, :] + whole_y[:, e, None]).clamp_(0, height - 1)
+                index = y * width + x + copy[:, e, None]
+                for source, sink in zip(flat, total):
+                    sink += source[e][index]
+            top, bottom, covered = total
             scored = (covered >= coverage * frames) & (bottom > 0)
             value = torch.where(scored, top / bottom.clamp(min=1e-30).sqrt(), torch.full_like(top, np.nan))
             median, spread = _median_and_spread(value, scale)
