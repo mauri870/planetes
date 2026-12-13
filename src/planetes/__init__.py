@@ -8,6 +8,8 @@ from .compare import compare_track
 from .completeness import Completeness, completeness
 from .frames import Frames, Prepared, farthest, prepare, same_group, time_window
 from .inject import plant
+from .link import link, radius, shifted_counts
+from .null import null_maxima, scrambled
 from .search import Result, peaks, search
 from .sources import fit_peak, frame_shares, refine, remove
 from .tracks import Trials
@@ -17,4 +19,4 @@ try:
 except PackageNotFoundError:  # the source tree on PYTHONPATH, not installed
     __version__ = "0+unknown"
 
-__all__ = ["__version__", "Completeness", "Frames", "compare_track", "completeness", "farthest", "Prepared", "Result", "Trials", "fit_peak", "frame_shares", "peaks", "plant", "prepare", "refine", "remove", "same_group", "search", "time_window"]
+__all__ = ["__version__", "Completeness", "Frames", "compare_track", "completeness", "farthest", "link", "null_maxima", "Prepared", "Result", "Trials", "fit_peak", "frame_shares", "peaks", "plant", "prepare", "radius", "refine", "remove", "same_group", "scrambled", "search", "shifted_counts", "time_window"]
