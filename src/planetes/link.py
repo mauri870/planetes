@@ -17,6 +17,10 @@ def link(sets, floor, rate, motion_tolerance, minimum=2):
     A source is built from the peaks in order of decreasing z: the peak and, in every other set, the highest unused peak that matches it (position carried by the motion of the earlier of the two within `radius(dt, floor, rate)`, and each motion component within `motion_tolerance`). A source needs peaks in at least `minimum` sets. Returns a list of {"members": {set index: peak index}, "z": [z of each member]} in decreasing order of the first member's z.
     """
     order = sorted(((peak["z"], i, j) for i, s in enumerate(sets) for j, peak in enumerate(s["peaks"])), reverse=True)
+    ranked = [np.argsort([-p["z"] for p in s["peaks"]], kind="stable") for s in sets]  # each set's peaks, highest z first
+    table = [np.array([[s["peaks"][m][key] for m in r] for key in ("x", "y", "vx", "vy")], float).reshape(4, len(r)) for s, r in zip(sets, ranked)]
+    free = [np.ones(len(r), bool) for r in ranked]
+    place = [np.argsort(r) for r in ranked]  # where each peak of a set stands in its ranking
     used = set()
     found = []
     for z, i, j in order:
@@ -28,19 +32,19 @@ def link(sets, floor, rate, motion_tolerance, minimum=2):
             if k == i:
                 continue
             dt = other["time"] - sets[i]["time"]
-            for m, peak in sorted(enumerate(other["peaks"]), key=lambda item: -item[1]["z"]):
-                if (k, m) in used:
-                    continue
-                first, second = (seed, peak) if dt > 0 else (peak, seed)
-                span = abs(dt)
-                if (abs(first["vx"] - second["vx"]) > motion_tolerance or abs(first["vy"] - second["vy"]) > motion_tolerance):
-                    continue
-                reach = np.hypot(first["x"] + first["vx"] * span - second["x"], first["y"] + first["vy"] * span - second["y"])
-                if reach <= radius(span, floor, rate):
-                    members[k] = m
-                    break
+            x, y, vx, vy = table[k]
+            span = abs(dt)
+            if dt > 0:  # the seed is the earlier: its motion carries it to the peak
+                reach = np.hypot(seed["x"] + seed["vx"] * span - x, seed["y"] + seed["vy"] * span - y)
+            else:
+                reach = np.hypot(x + vx * span - seed["x"], y + vy * span - seed["y"])
+            match = free[k] & (np.abs(vx - seed["vx"]) <= motion_tolerance) & (np.abs(vy - seed["vy"]) <= motion_tolerance) & (reach <= radius(span, floor, rate))
+            if match.any():
+                members[k] = int(ranked[k][np.argmax(match)])
         if len(members) >= minimum:
             used.update(members.items())
+            for k, m in members.items():
+                free[k][place[k][m]] = False
             found.append({"members": members, "z": [sets[a]["peaks"][b]["z"] for a, b in sorted(members.items())]})
     return found
 
