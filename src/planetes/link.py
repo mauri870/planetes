@@ -66,3 +66,37 @@ def shifted_counts(sets, floor, rate, motion_tolerance, extent, minimum_shift, d
             moved.append({"time": s["time"], "peaks": [{**p, "x": (p["x"] + dx) % width, "y": (p["y"] + dy) % height} for p in s["peaks"]]})
         counts[d] = len(link(moved, floor, rate, motion_tolerance, minimum))
     return counts
+
+
+def link_calibrate(fields, z_grid, multipliers, bar=5.0, draws=100, minimum_shift=90.0, repeats=6, floor_pixels=2.2, rate_pixels=0.44, step=0.7, resamples=10000, minimum=2):
+    """Link the peaks of each field at each peak threshold `z_low` and radius `multiplier`, and the null count beside it.
+
+    fields: a dict of name -> {"sets": as for `link`, "scale": length of a pixel in the unit of the positions, "seed": seed of its null}. The radius of a link is `multiplier` times `floor_pixels` of position error and `rate_pixels` of motion error per unit of time, the motion tolerance is 2 `step` pixels, all times `scale`.
+
+    For each (z_low, multiplier), in order of z_low then multiplier, a row holds: "linked" (sources over all fields), "negated" (sources linked after the motions of every set but the first are reversed), "shifted mean" (the mean over `draws` of the sources linked after each field's later sets are moved by `shifted_counts`, summed over the fields), "program false 95th" (the 95th percentile of the sum of `repeats` draws of that null, over `resamples` resamples with seed 0) and "found" (each field's list from `link`). "threshold" gives, for each multiplier, the lowest z_low of `z_grid` whose "program false 95th" is at most `bar`, or None. A threshold cannot lie below the lowest peak that the sets hold.
+    """
+    rows, passing = [], {m: [] for m in multipliers}
+    for z_low in sorted(z_grid):
+        cut = {name: [{"time": s["time"], "peaks": [p for p in s["peaks"] if p["z"] >= z_low]} for s in field["sets"]] for name, field in fields.items()}
+        for multiplier in multipliers:
+            linked, negated, shifted, found_by_field = 0, 0, np.zeros(draws, int), {}
+            for name, field in fields.items():
+                scale, here = field["scale"], cut[name]
+                floor, rate, tolerance = multiplier * floor_pixels * scale, multiplier * rate_pixels * scale, 2 * step * scale
+                found = link(here, floor, rate, tolerance, minimum)
+                found_by_field[name] = found
+                linked += len(found)
+                flipped = [here[0]] + [{"time": s["time"], "peaks": [{**p, "vx": -p["vx"], "vy": -p["vy"]} for p in s["peaks"]]} for s in here[1:]]
+                negated += len(link(flipped, floor, rate, tolerance, minimum))
+                everything = [p for s in here for p in s["peaks"]]
+                if not everything:
+                    continue
+                low = (min(p["x"] for p in everything), min(p["y"] for p in everything))
+                extent = (max(p["x"] for p in everything) - low[0] + 1, max(p["y"] for p in everything) - low[1] + 1)
+                moved = [{"time": s["time"], "peaks": [{**p, "x": p["x"] - low[0], "y": p["y"] - low[1]} for p in s["peaks"]]} for s in here]
+                shifted += shifted_counts(moved, floor, rate, tolerance, extent, minimum_shift, draws, seed=field["seed"], minimum=minimum)
+            program = float(np.percentile(np.random.default_rng(0).choice(shifted, (resamples, repeats)).sum(axis=1), 95))
+            rows.append({"z_low": z_low, "multiplier": multiplier, "linked": linked, "negated": negated, "shifted mean": float(shifted.mean()), "program false 95th": program, "found": found_by_field})
+            if program <= bar:
+                passing[multiplier].append(z_low)
+    return {"rows": rows, "threshold": {m: (min(z) if z else None) for m, z in passing.items()}}
