@@ -5,6 +5,7 @@ Give it images of one field at many times, the point spread function and which f
 from importlib.metadata import PackageNotFoundError, version
 
 from .compare import compare_track
+from .completeness import Completeness, completeness
 from .frames import Frames, Prepared, farthest, prepare, same_group, time_window
 from .inject import plant
 from .search import Result, peaks, search
@@ -16,4 +17,4 @@ try:
 except PackageNotFoundError:  # the source tree on PYTHONPATH, not installed
     __version__ = "0+unknown"
 
-__all__ = ["__version__", "Frames", "compare_track", "farthest", "Prepared", "Result", "Trials", "fit_peak", "frame_shares", "peaks", "plant", "prepare", "refine", "remove", "same_group", "search", "time_window"]
+__all__ = ["__version__", "Completeness", "Frames", "compare_track", "completeness", "farthest", "Prepared", "Result", "Trials", "fit_peak", "frame_shares", "peaks", "plant", "prepare", "refine", "remove", "same_group", "search", "time_window"]
