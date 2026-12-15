@@ -27,6 +27,8 @@ Summing images smears a moving source. planetes shifts each frame along a grid o
 - **`Trials`**: the grid of tracks, straight or curved (a parallax, or a distance).
 - **`search`** and **`peaks`**: a z for every start pixel and track.
 - **`remove`**: fit the strongest source, subtract it and search again.
+- **`link`**, **`shifted_counts`** and **`link_calibrate`**: the peaks of several visits linked into sources by position, motion and the time between visits; the sources the same peaks link when the later visits are moved by a random offset; and the links and that null for a grid of z thresholds, with the lowest threshold whose null is within a bar (`python examples/link_visits.py`).
+- **`null_maxima`**: the highest z that the frames reach with their time order shuffled or reversed, a threshold with a stated false-alarm rate (`python examples/null_threshold.py`).
 - **`plant`**, **`completeness`** and **`compare_track`**: planted sources, the recovery of a grid of planted fluxes and speeds by the same search, and a fitted source against a known track.
 
 With Triton on an AMD RX 7900 XTX, planetes scores 4,000 tracks over 23 frames of 256 x 256 pixels in 0.13 s, against 6.0 s for a plain NumPy loop (`benchmarks/`).
@@ -80,7 +82,7 @@ Each source is a dict with its start pixel, motion, flux and the z of its search
 - A source that moves little over the span of the frames is partly removed with the reference. `farthest(times, share)` takes the frames farthest in time as each frame's reference and keeps more of a slow source (`tests/test_frames.py`). A source that stays within the point spread function for the whole run is partly removed by any reference made of the run's frames.
 - z is a score against the field's own spread, not a false-alarm probability; the threshold is the user's. Nothing here says what a peak is.
 - The CPU path is slower than a plain NumPy loop at whole-pixel shifts (10.5 s against 6.0 s for 4,000 tracks of 23 frames of 256 x 256 pixels, 16 threads). It is kept for tests and for machines without a GPU.
-- `clip` removes the pixels of a source whose residual is over `clip` sigma, and a mover that bright loses its core (a mover of flux 3,000 in unit noise is still the strongest peak; one of 30,000 is not recovered). `bright` removes only pixels where the reference is bright, which a mover does not make, except where it crosses a star.
+- `clip` removes the pixels of a source whose residual is over `clip` sigma, and a mover that bright loses its core (in `tests/test_frames.py` a mover of flux 3,000 in unit noise is still the strongest peak and one of 30,000 is not recovered). `bright` removes only pixels where the reference is bright, which a mover does not make, except where it crosses a star.
 - Stars are not modelled. A bright star leaves residuals that the `bright` option of `prepare` masks.
 
 ## Licence
