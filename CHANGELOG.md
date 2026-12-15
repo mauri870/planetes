@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `search`'s fused path computes each track's scored value and each pixel's best z and track in the Triton kernels, with the torch path's rounding, so its z map and tracks are those of the torch path bit for bit. `scale="exact"` names the median and MAD of the z (the only method); `benchmarks/bench_scale.py` and `benchmarks/profile_z.py` time and profile it.
+- `completeness(frames, trials, fluxes, speeds, floor=...)`: plants sources of a grid of fluxes and speeds, runs `prepare`, `search` and `peaks` on them, and returns the recovery by flux and speed, against magnitude with `magnitudes(zero_point)` and as a depth with `depth(level)`. The flux-0 row counts the peaks that the field itself puts at the positions.
 
 ## 0.1.0 (2026-12-09)
 

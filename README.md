@@ -27,7 +27,7 @@ Summing images smears a moving source. planetes shifts each frame along a grid o
 - **`Trials`**: the grid of tracks, straight or curved (a parallax, or a distance).
 - **`search`** and **`peaks`**: a z for every start pixel and track.
 - **`remove`**: fit the strongest source, subtract it and search again.
-- **`plant`** and **`compare_track`**: planted sources for completeness, and a fitted source against a known track.
+- **`plant`**, **`completeness`** and **`compare_track`**: planted sources, the recovery of a grid of planted fluxes and speeds by the same search, and a fitted source against a known track.
 
 With Triton on an AMD RX 7900 XTX, planetes scores 4,000 tracks over 23 frames of 256 x 256 pixels in 0.13 s, against 6.0 s for a plain NumPy loop (`benchmarks/`).
 
@@ -62,6 +62,15 @@ frames = planetes.Frames(images, times, psf, planetes.same_group(np.zeros(count)
 trials = planetes.Trials.grid(limit=2.0, step=0.5, floor=0.5)  # pixels per frame
 for source in planetes.remove(frames, trials, device="cpu"):
     print(source["z"], source["fitted"])
+```
+
+The depth of a run on its own field, as the recovery of planted sources against flux and speed at the z the run takes as a detection:
+
+```python
+table = planetes.completeness(frames, trials, fluxes=[10, 20, 40, 80], speeds=[0.5, 1.0, 1.5], floor=8.0, device="cpu")
+print(table.recovery)             # rows: fluxes (the first row, flux 0, is the field's own peaks); columns: speeds
+print(table.depth(0.5))           # the flux at which half are found, per speed
+print(table.magnitudes(25.0))     # the same table against magnitude for a zero point of 25
 ```
 
 Each source is a dict with its start pixel, motion, flux and the z of its search. The motions are in pixels per unit of the times given. A grid in other units is built by scaling the arguments of `Trials.grid`, as `examples/detections/wise_dwarf.py` does for arcsec a year. `examples/detections/` recovers two known objects from public data: `tess_makemake.py 23` and `50` for Makemake in TESS full-frame images, and `wise_dwarf.py 0855` and `0410` for WISE 0855-0714 and 0410+1502 in the unWISE time-resolved coadds. They download their images, compare the strongest source with JPL Horizons or Kirkpatrick et al. 2021, and stop with an error if it is not the object. In TESS sector 50 Makemake is the first source at z 63.4, its track 0.17 pixel rms and 0.40 pixel at most from Horizons, in 17 s.
