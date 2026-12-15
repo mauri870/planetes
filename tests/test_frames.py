@@ -129,3 +129,37 @@ def test_a_slow_source_survives_the_farthest_reference_and_loses_flux_to_the_med
     recovered_far = far.numerator[middle, 32, 32] / far.denominator[middle, 32, 32]
     assert recovered_far > 0.6 * flux
     assert recovered_median < 0.45 * flux
+
+
+def _found_with(flux, **options):
+    """The strongest peak of a search of one mover of `flux` over 9 frames in an empty field, and its fitted flux."""
+    from planetes import Trials, fit_peak, peaks, refine, search
+
+    frames = field(sources=[(32.0, 32.0, 2.0, 0.0, flux)], stars=(), noise=1.0, side=64, frames=9, seed=3)
+    trials = Trials.grid(3.0, 0.5, floor=0.5)
+    prepared = prepare(frames, **options)
+    peak = peaks(search(prepared, trials, device="cpu"), count=1)[0]
+    return prepared, peak, refine(frames, trials, fit_peak(prepared, peak, trials))
+
+
+def test_a_bright_mover_keeps_its_weight_along_its_track_with_the_bright_option():
+    """`bright` reads the reference, which the median of the other frames keeps free of a source that moves 2 pixels a frame, so the mover's own pixels keep their weight and the search is the same."""
+    plain, plain_peak, _ = _found_with(3000.0)
+    kept, kept_peak, _ = _found_with(3000.0, bright=30.0)
+    along_track = [(e, 32, int(round(32 + 2 * (e - 4)))) for e in range(9)]
+    assert all(kept.denominator[e, y, x] > 0 for e, y, x in along_track)
+    assert kept_peak["z"] == pytest.approx(plain_peak["z"], rel=1e-6)
+
+
+def test_a_bright_mover_is_still_the_strongest_peak_with_the_clip_option_at_its_core_clipped():
+    """With `clip` 30 the core of a mover of flux 3,000 (its peak pixel over 500 sigma) has no weight in any frame. Its wings still make it the strongest peak of the search, at z 35 against 2,329 without `clip`, within 3 pixels, with the flux of the fit within 5 per cent."""
+    clipped, peak, fitted = _found_with(3000.0, clip=30.0)
+    assert all(clipped.denominator[e, 32, int(round(32 + 2 * (e - 4)))] == 0 for e in range(9))
+    assert peak["z"] > 10.0 and abs(peak["x"] - 32) <= 3 and abs(peak["y"] - 32) <= 3
+    assert fitted["flux"] == pytest.approx(3000.0, rel=0.05)
+
+
+@pytest.mark.xfail(strict=True, reason="at flux 30,000 the wings are over clip 30 sigma too, so the strongest peak of the search is 2 to 3 pixels off the source and its fit starts from the wrong place: 4,289 recovered of 30,000 (z 38.3)")
+def test_a_very_bright_mover_is_recovered_with_the_clip_option():
+    _, _, fitted = _found_with(30000.0, clip=30.0)
+    assert fitted["flux"] == pytest.approx(30000.0, rel=0.1)
